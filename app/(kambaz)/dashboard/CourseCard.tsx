@@ -6,10 +6,16 @@ export default function CourseCard({
   course,
   onEdit,
   onDelete,
+  showEnrollToggle,
+  isEnrolled,
+  onEnroll,
 }: {
   course: Course;
   onEdit: () => void;
   onDelete: () => void;
+  showEnrollToggle?: boolean;
+  isEnrolled?: boolean;
+  onEnroll?: () => void;
 }) {
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
@@ -59,6 +65,18 @@ export default function CourseCard({
           >
             Delete
           </button>
+          {showEnrollToggle && (
+            <button
+              type="button"
+              className={`ms-2 inline-flex items-center justify-center rounded px-3 py-1.5 text-sm font-medium text-white ${isEnrolled ? "bg-red-600" : "bg-green-600"}`}
+              onClick={(event) => {
+                event.preventDefault();
+                onEnroll?.();
+              }}
+            >
+              {isEnrolled ? "Unenroll" : "Enroll"}
+            </button>
+          )}
         </div>
       </Link>
     </div>
