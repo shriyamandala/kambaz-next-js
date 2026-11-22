@@ -1,6 +1,7 @@
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
 import ModuleControlButtons from "./ModuleControlButtons";
 import Lesson from "./Lesson";
+import * as client from "../../client";
 
 export default function Module({ module }: { module: CourseModule }) {
   const updateModule = useModulesStore((state) => state.updateModule);
@@ -14,9 +15,10 @@ export default function Module({ module }: { module: CourseModule }) {
             onChange={(e) =>
               updateModule({ ...module, name: e.target.value })
             }
-            onKeyDown={(e) => {
+            onKeyDown={async (e) => {
               if (e.key === "Enter") {
-                updateModule({ ...module, editing: false });
+                const saved = await client.updateModule({ ...module, editing: false });
+                updateModule(saved);
               }
             }}
             autoFocus

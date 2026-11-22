@@ -1,17 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { BsGripVertical, BsThreeDotsVertical } from "react-icons/bs";
 import { FaCaretDown, FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import * as client from "../../client";
 
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
-  const allAssignments = useAssignmentsStore((state) => state.assignments);
-  const assignments = allAssignments.filter((a) => a.course === cid);
+  const assignments = useAssignmentsStore((state) => state.assignments);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const deleteAssignment = useAssignmentsStore(
     (state) => state.deleteAssignment,
   );
@@ -19,13 +20,23 @@ export default function Assignments() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pendingAssignment = assignments.find((a) => a._id === pendingDeleteId);
 
+  useEffect(() => {
+    const load = async () => {
+      setAssignments(await client.findAssignmentsForCourse(cid));
+    };
+    load();
+  }, [cid]);
+
   const confirmDelete = (id: string) => {
     setPendingDeleteId(id);
     dialogRef.current?.showModal();
   };
 
-  const handleConfirm = () => {
-    if (pendingDeleteId) deleteAssignment(pendingDeleteId);
+  const handleConfirm = async () => {
+    if (pendingDeleteId) {
+      await client.deleteAssignment(pendingDeleteId);
+      deleteAssignment(pendingDeleteId);
+    }
     setPendingDeleteId(null);
     dialogRef.current?.close();
   };

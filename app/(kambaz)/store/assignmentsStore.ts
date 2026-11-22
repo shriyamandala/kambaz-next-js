@@ -27,6 +27,7 @@ export const emptyAssignment: Assignment = {
 
 type AssignmentsStore = {
   assignments: Assignment[];
+  setAssignments: (assignments: Assignment[]) => void;
   addAssignment: (assignment: Assignment) => void;
   updateAssignment: (assignment: Assignment) => void;
   deleteAssignment: (assignmentId: string) => void;
@@ -36,12 +37,10 @@ export const useAssignmentsStore = create<AssignmentsStore>((set) => ({
   assignments: (assignmentsJson as Array<Omit<Assignment, "availableUntil"> & { availableUntil?: string }>).map(
     (a) => ({ ...a, availableUntil: a.availableUntil ?? "" }),
   ),
+  setAssignments: (assignments) => set({ assignments }),
   addAssignment: (assignment) =>
     set((state) => ({
-      assignments: [
-        ...state.assignments,
-        { ...assignment, _id: crypto.randomUUID() },
-      ],
+      assignments: [...state.assignments, assignment],
     })),
   updateAssignment: (assignment) =>
     set((state) => ({

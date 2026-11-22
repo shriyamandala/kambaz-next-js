@@ -1,0 +1,87 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { FaTrash, FaPlusCircle, FaPencilAlt } from "react-icons/fa";
+import { TiDelete } from "react-icons/ti";
+import * as client from "./client";
+
+export default function WorkingWithRemoteArraysAsynchronously() {
+  const [todos, setTodos] = useState<any[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const fetchTodos = async () => {
+    setTodos(await client.fetchTodos());
+  };
+  const removeTodo = async (todo: any) => {
+    setTodos(await client.removeTodo(todo));
+  };
+  const createNewTodo = async () => {
+    setTodos(await client.createNewTodo());
+  };
+  const postNewTodo = async () => {
+    const newTodo = await client.postNewTodo({
+      title: "New Posted Todo",
+      completed: false,
+    });
+    setTodos([...todos, newTodo]);
+  };
+  const deleteTodo = async (todo: any) => {
+    try {
+      await client.deleteTodo(todo);
+      setTodos(todos.filter((t) => t.id !== todo.id));
+    } catch (error: any) {
+      setErrorMessage(error.response.data.message);
+    }
+  };
+  const editTodo = (todo: any) => {
+    setTodos(todos.map((t) => (t.id === todo.id ? { ...todo, editing: true } : t)));
+  };
+  const updateTodo = async (todo: any) => {
+    try {
+      await client.updateTodo(todo);
+      setTodos(todos.map((t) => (t.id === todo.id ? todo : t)));
+    } catch (error: any) {
+      setErrorMessage(error.response.data.message);
+    }
+  };
+  useEffect(() => {
+    fetchTodos();
+  }, []);
+  return (
+    <div id="wd-asynchronous-arrays">
+      <h3>Working with Arrays Asynchronously</h3>
+      {errorMessage && (
+        <p id="wd-todo-error-message" className="rounded bg-red-100 px-3 py-2 text-red-800">
+          {errorMessage}
+        </p>
+      )}
+      <FaPlusCircle onClick={createNewTodo} id="wd-create-todo"
+        className="cursor-pointer text-green-600 text-xl mb-2 inline-block" />
+      <FaPlusCircle onClick={postNewTodo} id="wd-post-todo"
+        className="cursor-pointer text-blue-600 text-xl mb-2 inline-block ml-2" />
+      <ul className="list-group">
+        {todos.map((todo) => (
+          <li key={todo.id} className="flex items-center gap-2 mb-1">
+            <input type="checkbox" checked={todo.completed}
+              onChange={(e) => updateTodo({ ...todo, completed: e.target.checked })} />
+            {todo.editing ? (
+              <input className="border rounded p-1" value={todo.title}
+                onChange={(e) => setTodos(todos.map((t) =>
+                  t.id === todo.id ? { ...t, title: e.target.value } : t))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") updateTodo({ ...todo, editing: false });
+                }} />
+            ) : (
+              <span className={todo.completed ? "line-through" : ""}>{todo.title}</span>
+            )}
+            <FaPencilAlt onClick={() => editTodo(todo)}
+              className="cursor-pointer text-blue-600" />
+            <FaTrash onClick={() => removeTodo(todo)} id="wd-remove-todo"
+              className="cursor-pointer text-red-600" />
+            <TiDelete onClick={() => deleteTodo(todo)} id="wd-delete-todo"
+              className="cursor-pointer text-2xl text-red-600" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
