@@ -26,6 +26,29 @@ export default function Labs() {
           </Link>
         </li>
       </ul>
+      <h3>Server Links</h3>
+      <ul>
+        <li>
+          <a
+            id="wd-github-server"
+            href="https://github.com/shriyamandala/webdev-server"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Node Server GitHub Repository
+          </a>
+        </li>
+        <li>
+          <a
+            id="wd-render-server"
+            href="https://webdev-server-wsbl.onrender.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Deployed Server (Render)
+          </a>
+        </li>
+      </ul>
     </div>
   );
 }
