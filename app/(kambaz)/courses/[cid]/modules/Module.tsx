@@ -17,8 +17,9 @@ export default function Module({ module }: { module: CourseModule }) {
             }
             onKeyDown={async (e) => {
               if (e.key === "Enter") {
-                const saved = await client.updateModule({ ...module, editing: false });
-                updateModule(saved);
+                const { editing: _, ...moduleData } = module;
+                const saved = await client.updateModule(moduleData);
+                updateModule({ ...saved, editing: false });
               }
             }}
             autoFocus
