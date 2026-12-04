@@ -44,7 +44,7 @@ export default function Labs() {
         <li>
           <a
             id="wd-render-server"
-            href="https://webdev-server-wsbl.onrender.com"
+            href="https://webdev-server-ch6-9yyp.onrender.com"
             target="_blank"
             rel="noopener noreferrer"
           >
