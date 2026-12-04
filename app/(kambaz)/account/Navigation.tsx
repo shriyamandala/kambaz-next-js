@@ -34,6 +34,19 @@ export default function AccountNavigation() {
           </Link>
         );
       })}
+      {currentUser && currentUser.role === "ADMIN" && (
+        <Link
+          href="/account/users"
+          id="wd-account-users-link"
+          className={`block py-2 text-sm no-underline ${
+            pathname.endsWith("users")
+              ? "border-l-4 border-l-neutral-900 pl-2 font-semibold text-neutral-900"
+              : "pl-2 text-red-600"
+          }`}
+        >
+          Users
+        </Link>
+      )}
     </div>
   );
 }

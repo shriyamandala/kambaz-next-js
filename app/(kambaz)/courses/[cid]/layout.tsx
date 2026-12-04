@@ -1,13 +1,13 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
 import { useCoursesStore } from "../../store/coursesStore";
-import { useEnrollmentsStore } from "../../store/enrollmentsStore";
 import { useAccountContext } from "../../account/AccountContext";
+import * as client from "../client";
 
 export default function CoursesLayout({
   children,
@@ -20,17 +20,33 @@ export default function CoursesLayout({
   const courses = useCoursesStore((state) => state.courses);
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
-  const allEnrollments = useEnrollmentsStore((state) => state.enrollments);
   const { currentUser } = useAccountContext();
+  // Course ids the signed-in user is enrolled in, from the server's
+  // enrollments collection (null until loaded).
+  const [myCourseIds, setMyCourseIds] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (!currentUser) return;
+    let cancelled = false;
+    client
+      .findMyCourses()
+      .then((mine: { _id: string }[]) => {
+        if (!cancelled) setMyCourseIds(mine.map((c) => c._id));
+      })
+      .catch(() => {
+        if (!cancelled) setMyCourseIds([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser]);
   const isEnrolled =
-    !currentUser ||
-    allEnrollments.some(
-      (e) => e.user === currentUser._id && e.course === courseId,
-    );
-  if (!isEnrolled) {
-    router.push("/dashboard");
-    return null;
-  }
+    !currentUser || (myCourseIds !== null && myCourseIds.includes(courseId));
+  useEffect(() => {
+    if (currentUser && myCourseIds !== null && !myCourseIds.includes(courseId)) {
+      router.push("/dashboard");
+    }
+  }, [currentUser, myCourseIds, courseId, router]);
+  if (!isEnrolled) return null;
 
   return (
     <div id="wd-courses">

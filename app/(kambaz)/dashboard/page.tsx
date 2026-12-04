@@ -65,12 +65,14 @@ export default function Dashboard() {
     storeUpdateCourse(saved);
   };
   const onEnroll = async (courseId: string) => {
-    await client.enrollIntoCourse(courseId);
+    if (!currentUser) return;
+    await client.enrollIntoCourse(currentUser._id, courseId);
     setEnrolledIds(new Set([...enrolledIds, courseId]));
     await loadMyCourses();
   };
   const onUnenroll = async (courseId: string) => {
-    await client.unenrollFromCourse(courseId);
+    if (!currentUser) return;
+    await client.unenrollFromCourse(currentUser._id, courseId);
     const next = new Set(enrolledIds);
     next.delete(courseId);
     setEnrolledIds(next);
