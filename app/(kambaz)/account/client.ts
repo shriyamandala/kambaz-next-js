@@ -1,6 +1,8 @@
 import axios from "axios";
 const axiosWithCredentials = axios.create({ withCredentials: true });
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+// Same-origin: next.config.ts proxies /api/... to the Express server
+// (NEXT_PUBLIC_HTTP_SERVER), so the session cookie is first-party.
+const HTTP_SERVER = "";
 const USERS_API = `${HTTP_SERVER}/api/users`;
 export const signin = async (credentials: { username: string; password: string }) => {
   const response = await axiosWithCredentials.post(
