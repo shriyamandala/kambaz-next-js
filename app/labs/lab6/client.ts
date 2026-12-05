@@ -3,6 +3,8 @@ const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 const LAB6_API = `${HTTP_SERVER}/lab6`;
 const TODOS_API = `${LAB6_API}/todos`;
 export type Connection = {
+  mongo: boolean;
+  connectionStringConfigured: boolean;
   readyState: number;
   state: string;
   host?: string;
@@ -15,7 +17,7 @@ export type Todo = {
   completed: boolean;
 };
 export const fetchConnection = async (): Promise<Connection> => {
-  const response = await axios.get(`${LAB6_API}/connection`);
+  const response = await axios.get(`${LAB6_API}/status`);
   return response.data;
 };
 export const findAllTodos = async (): Promise<Todo[]> => {
